@@ -8,9 +8,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -29,6 +31,7 @@ import coil.compose.AsyncImage
 import com.example.mratsmastudenttracker.data.Label
 import com.example.mratsmastudenttracker.data.Student
 import com.example.mratsmastudenttracker.data.StudentWithLabels
+import com.example.mratsmastudenttracker.ui.utils.SortOption
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.File
@@ -230,13 +233,15 @@ fun StudentManagementScreen(
 fun StudentItem(
     studentWithLabels: StudentWithLabels,
     editing: Boolean = false,
+    selectedLabelsList: List<Label> = listOf(),
+    sortOptionsList: List<SortOption> = listOf(),
     onShowQr: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
     onClick: () -> Unit = {}
 ) {
     val student = studentWithLabels.student
-    val labels = studentWithLabels.labels
+    val labels = studentWithLabels.labels.sortedBy { !selectedLabelsList.contains(it) }
 
     Card(
         modifier = Modifier
@@ -279,19 +284,17 @@ fun StudentItem(
 
                     if (labels.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            labels.take(3).forEach { label ->
+
+                        val horizontalScrollState = rememberScrollState()
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.horizontalScroll(horizontalScrollState)
+                        ) {
+                            labels.forEach { label ->
                                 SuggestionChip(
                                     onClick = {},
                                     label = { Text(label.name, style = MaterialTheme.typography.labelSmall) },
                                     modifier = Modifier.height(24.dp)
-                                )
-                            }
-                            if (labels.size > 3) {
-                                Text(
-                                    "+${labels.size - 3}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.align(Alignment.CenterVertically)
                                 )
                             }
                         }
